@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0e12">
+<meta name="description" content="Grade Pokémon cards with your phone camera: PSA-style grade estimate with a certainty score.">
+<title>Card Grader</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- ================= HOME ================= -->
+<section class="screen" id="screen-home" data-screen="home">
+  <div class="page">
+    <div class="hero">
+      <div>
+        <h1>Card Grader</h1>
+        <p class="lead">Photograph a Pokémon card with your phone and get a PSA-style grade estimate — with a certainty score that tells you how likely PSA is to give exactly that grade.</p>
+        <div class="stack">
+          <button class="btn primary block" id="btn-start" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>
+            Grade a card
+          </button>
+          <button class="btn block" id="btn-upload" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/></svg>
+            Use photos from the gallery
+          </button>
+        </div>
+      </div>
+      <svg class="hero-figure" viewBox="0 0 420 300" role="img" aria-label="A phone lying on a 3D-printed stand, photographing a card placed below it">
+        <defs>
+          <linearGradient id="hf-col" x1="0" x2="1"><stop offset="0" stop-color="#3a414d"/><stop offset="1" stop-color="#1f242c"/></linearGradient>
+          <linearGradient id="hf-card" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd54a"/><stop offset="1" stop-color="#f0b429"/></linearGradient>
+          <linearGradient id="hf-beam" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4d8dff" stop-opacity="0.45"/><stop offset="1" stop-color="#4d8dff" stop-opacity="0.04"/></linearGradient>
+        </defs>
+        <ellipse cx="210" cy="276" rx="190" ry="14" fill="#000" opacity="0.12"/>
+        <rect x="40" y="244" width="340" height="22" rx="6" fill="#2a3039"/>
+        <rect x="40" y="244" width="340" height="5" rx="2.5" fill="#3d4552"/>
+        <rect x="62" y="62" width="20" height="184" rx="3" fill="url(#hf-col)"/>
+        <rect x="338" y="62" width="20" height="184" rx="3" fill="url(#hf-col)"/>
+        <polygon points="200,58 222,58 300,238 122,238" fill="url(#hf-beam)"/>
+        <rect x="140" y="232" width="140" height="8" rx="2" fill="#1c2027"/>
+        <rect x="146" y="226" width="128" height="7" rx="2" fill="url(#hf-card)"/>
+        <rect x="40" y="46" width="340" height="18" rx="5" fill="#323944"/>
+        <rect x="40" y="46" width="340" height="4" rx="2" fill="#4a5361"/>
+        <rect x="120" y="30" width="250" height="16" rx="7" fill="#0f1318"/>
+        <rect x="126" y="32" width="238" height="6" rx="3" fill="#2f3a4a"/>
+        <rect x="196" y="44" width="30" height="8" rx="3" fill="#0f1318"/>
+        <circle cx="211" cy="50" r="5" fill="#4d8dff"/>
+        <rect x="98" y="40" width="18" height="8" rx="2" fill="#5b6472"/>
+        <rect x="300" y="40" width="18" height="8" rx="2" fill="#5b6472"/>
+      </svg>
+    </div>
+
+    <div class="card-box">
+      <h2>How it works</h2>
+      <div class="steps">
+        <div class="step"><div><h3>Put the card in the stand</h3><p class="muted">The 3D-printed stand holds your phone parallel to the card at a fixed height, so every photo is identical. <a href="jig.html">Build the stand</a></p></div></div>
+        <div class="step"><div><h3>Photograph the front and back</h3><p class="muted">The app finds the card, straightens it and measures centering, corners, edges and surface — all on your phone, nothing is uploaded.</p></div></div>
+        <div class="step"><div><h3>Get a grade and a certainty score</h3><p class="muted">A PSA 1–10 estimate, how certain the app is (0–100), the full chance of every grade and what is holding the card back.</p></div></div>
+      </div>
+    </div>
+
+    <div class="card-box">
+      <h2>For the most accurate result</h2>
+      <ul class="tips">
+        <li>Take the card out of its sleeve and blow off dust.</li>
+        <li>Use the stand on a table with light from both sides at about 45°. Avoid a lamp straight above — it causes glare.</li>
+        <li>Print the stand's base in matte black: a dark background makes edges and whitening easy to see.</li>
+        <li>Answer the short surface checklist — scratches and dents are hard to see in photos.</li>
+      </ul>
+    </div>
+
+    <div class="card-box" id="home-history" hidden>
+      <div class="row"><h2>Recent cards</h2><span class="spacer"></span><a href="#history">See all</a></div>
+      <div class="history-mini" id="home-history-list"></div>
+    </div>
+
+    <p class="disclaimer">Card Grader is an independent tool and is not affiliated with or endorsed by PSA (Professional Sports Authenticator) or The Pokémon Company. Grades are estimates based on PSA's published grading standards; PSA's own graders decide the actual grade. <a href="#about">How the estimate works</a></p>
+  </div>
+</section>
+
+<!-- ================= CAPTURE ================= -->
+<section class="screen capture" id="screen-capture" data-screen="capture" hidden>
+  <div class="cam-wrap">
+    <video id="video" playsinline muted autoplay></video>
+    <canvas id="overlay"></canvas>
+  </div>
+  <div class="cam-top">
+    <button class="icon-btn" id="cap-back" type="button" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="step-pill"><span id="cap-side">Front of the card</span><small id="cap-step">Step 1 of 2</small></div>
+    <button class="icon-btn" id="cap-settings" type="button" aria-label="Camera settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </div>
+  <div class="hud" id="hud">
+    <span class="chip" id="chip-card"><i></i>Card</span>
+    <span class="chip" id="chip-focus"><i></i>Focus</span>
+    <span class="chip" id="chip-glare"><i></i>Glare</span>
+    <span class="chip" id="chip-steady"><i></i>Steady</span>
+  </div>
+  <div class="cam-msg" id="cam-msg">Starting camera…</div>
+  <div class="countdown" id="countdown" hidden></div>
+  <div class="cam-controls">
+    <div class="left">
+      <label class="btn" for="file-gallery">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>
+        Photo
+      </label>
+    </div>
+    <button class="shutter" id="shutter" type="button" aria-label="Take photo">
+      <svg viewBox="0 0 86 86" aria-hidden="true"><circle id="auto-ring" cx="43" cy="43" r="40" fill="none" stroke="#3ddc84" stroke-width="5" stroke-dasharray="251.3" stroke-dashoffset="251.3" stroke-linecap="round"/></svg>
+    </button>
+    <div class="right">
+      <button class="btn" id="btn-torch" type="button" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+        Light
+      </button>
+    </div>
+  </div>
+  <div class="sheet" id="cam-sheet" hidden>
+    <div class="row"><h2>Camera</h2><span class="spacer"></span><button class="btn" id="sheet-close" type="button">Done</button></div>
+    <label class="field">Camera
+      <select id="set-camera"></select>
+    </label>
+    <label class="field" id="zoom-field" hidden>Zoom <span class="muted num" id="zoom-val"></span>
+      <input type="range" id="set-zoom" min="1" max="4" step="0.1" value="1">
+    </label>
+    <div class="toggle"><span>Capture automatically when the card is steady and sharp</span><input type="checkbox" id="set-auto"></div>
+    <label class="field">Timer after tapping the shutter
+      <select id="set-timer"><option value="0">Off</option><option value="2">2 seconds</option><option value="3">3 seconds</option></select>
+    </label>
+    <div class="toggle" id="fullres-field" hidden><span>Full-resolution photo (slower, sharper detail)</span><input type="checkbox" id="set-fullres"></div>
+    <p class="muted" id="cam-info"></p>
+  </div>
+  <input type="file" id="file-gallery" accept="image/*" hidden>
+</section>
+
+<!-- ================= REVIEW ================= -->
+<section class="screen" id="screen-review" data-screen="review" hidden>
+  <div class="page">
+    <div class="topbar">
+      <button class="icon-btn" id="rv-back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="title" id="rv-title">Check the front</div>
+    </div>
+    <div class="card-box">
+      <div class="canvas-wrap" id="rv-wrap"><canvas id="rv-canvas"></canvas></div>
+      <div class="legend">
+        <span><i style="background:#3ddc84"></i>Card edge</span>
+        <span><i style="background:#29b6f6"></i>Inner border (drag to adjust)</span>
+        <span><i style="background:#ff5252"></i>Possible defect</span>
+      </div>
+    </div>
+    <div class="stat-row" id="rv-stats"></div>
+    <div class="card-box" style="margin-top:14px">
+      <h3>Photo check</h3>
+      <ul class="notes" id="rv-notes"></ul>
+    </div>
+    <div class="row">
+      <button class="btn" id="rv-retake" type="button">Retake</button>
+      <button class="btn" id="rv-reset" type="button">Reset lines</button>
+      <span class="spacer"></span>
+      <button class="btn primary" id="rv-accept" type="button">Use this photo</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHECKLIST ================= -->
+<section class="screen" id="screen-checklist" data-screen="checklist" hidden>
+  <div class="page">
+    <div class="topbar">
+      <button class="icon-btn" id="ck-back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="title">Surface check</div>
+    </div>
+    <div class="card-box">
+      <p>Photos can't show every scratch or dent. Hold the card under one bright lamp and tilt it slowly, front and back, then answer. This raises the certainty score.</p>
+      <form id="ck-form"></form>
+    </div>
+    <div class="row">
+      <button class="btn" id="ck-skip" type="button">Skip</button>
+      <span class="spacer"></span>
+      <button class="btn primary" id="ck-done" type="button">See the grade</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RESULTS ================= -->
+<section class="screen" id="screen-results" data-screen="results" hidden>
+  <div class="page" id="results-page"></div>
+</section>
+
+<!-- ================= HISTORY ================= -->
+<section class="screen" id="screen-history" data-screen="history" hidden>
+  <div class="page">
+    <div class="topbar">
+      <button class="icon-btn" data-go="home" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="title">Graded cards</div>
+    </div>
+    <div class="card-box" id="hist-stats" hidden></div>
+    <div class="card-box"><div id="hist-list"></div></div>
+  </div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section class="screen" id="screen-about" data-screen="about" hidden>
+  <div class="page">
+    <div class="topbar">
+      <button class="icon-btn" data-go="home" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="title">How the estimate works</div>
+    </div>
+    <div class="card-box" id="about-body"></div>
+  </div>
+</section>
+
+<div class="busy" id="busy" hidden>
+  <div class="busy-box">
+    <div class="spinner"></div>
+    <div id="busy-text">Analysing…</div>
+    <div class="bar"><i id="busy-bar"></i></div>
+  </div>
+</div>
+
+<input type="file" id="file-front" accept="image/*" hidden>
+<input type="file" id="file-back" accept="image/*" hidden>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

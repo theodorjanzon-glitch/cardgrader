@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0e12">
+<title>Card Grader – 3D-printed photo stand</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  .viewer { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 20%, color-mix(in srgb, var(--accent) 10%, var(--surface-2)), var(--surface-2)); border: 1px solid var(--line); }
+  .viewer canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+  .viewer .seg { position: absolute; left: 10px; bottom: 10px; }
+  .viewer .hint { position: absolute; right: 12px; bottom: 14px; font-size: 12px; color: var(--muted); }
+  .presets { display: grid; gap: 8px; }
+  .preset { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; text-align: left; padding: 10px 14px; min-height: 56px; }
+  .preset b { font-size: 18px; grid-row: span 2; font-variant-numeric: tabular-nums; }
+  .preset span { font-weight: 500; font-size: 14px; color: var(--muted); }
+  .preset[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent); }
+  .parts td .btn { min-height: 38px; padding: 0 12px; }
+  .ok { color: var(--good); font-weight: 700; }
+  .bad { color: var(--bad); font-weight: 700; }
+  ol.steps-list li { margin-bottom: 10px; }
+  .field-inline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .field-inline input[type=number] { width: 96px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); padding: 0 10px; font-size: 16px; }
+  .field-inline input[type=range] { flex: 1; min-width: 160px; accent-color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="topbar">
+    <a class="icon-btn" href="./" aria-label="Back to the app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="title">Build the stand</div>
+  </div>
+
+  <h1>3D-printed photo stand</h1>
+  <p class="muted" style="font-size:17px">Holds your phone parallel to the card at a fixed height and puts the card in exactly the same spot every time, so every photo is taken the same way. No screws or glue needed.</p>
+
+  <div class="card-box">
+    <div class="viewer">
+      <canvas id="jig-canvas" aria-label="3D preview of the stand"></canvas>
+      <div class="seg" role="group" aria-label="View">
+        <button type="button" data-view="assembled" aria-pressed="true">Assembled</button>
+        <button type="button" data-view="exploded" aria-pressed="false">Exploded</button>
+      </div>
+      <span class="hint">Drag to rotate · scroll to zoom</span>
+    </div>
+  </div>
+
+  <div class="card-box">
+    <h2>1 · Pick the camera height</h2>
+    <p class="muted">The phone must be at least its minimum focus distance above the card. Check with your camera app: move the phone toward a card until it stops being sharp, then pick the preset just above that distance.</p>
+    <div class="presets" id="presets"></div>
+    <div class="field-inline">
+      <label for="h-custom"><strong>Custom</strong> lens-to-card distance</label>
+      <input type="number" id="h-custom" min="80" max="260" step="1" value="110"> <span>mm</span>
+    </div>
+    <p id="h-info" style="margin-top:12px"></p>
+  </div>
+
+  <div class="card-box">
+    <h2>2 · Download and print</h2>
+    <div style="overflow-x:auto">
+      <table class="data parts"><thead><tr><th>Part</th><th class="n">Qty</th><th class="n">Size (mm)</th><th class="n">≈ PLA</th><th>Check</th><th></th></tr></thead><tbody id="parts"></tbody></table>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" id="dl-all" type="button">Download all (.zip)</button>
+      <span class="muted" id="dl-note"></span>
+    </div>
+    <div class="field-inline">
+      <label for="fit"><strong>Fit clearance</strong></label>
+      <input type="range" id="fit" min="0.05" max="0.35" step="0.05" value="0.15">
+      <span class="num" id="fit-val">0.15 mm</span>
+    </div>
+    <p class="muted" style="font-size:14px">Increase if the columns don't go into their sockets; decrease if they wobble. 0.15 mm suits most well-tuned printers.</p>
+    <h3 style="margin-top:16px">Print settings</h3>
+    <ul>
+      <li><strong>Base in matte black</strong> (PLA or PETG). The black background is what lets the app see the card edges and whitening. Turn on <em>ironing</em> for the top surface if your slicer has it.</li>
+      <li>Other parts in any colour. 0.2 mm layers, 3 walls, 15–20% infill, <strong>no supports</strong>. Every file is already in the right orientation.</li>
+      <li>Everything fits a 180 × 180 mm bed. Estimated total: <span id="total-g"></span>.</li>
+    </ul>
+  </div>
+
+  <div class="card-box">
+    <h2>3 · Assemble and set up</h2>
+    <ol class="steps-list">
+      <li>Push the four columns into the sockets of the base, then press the top plate onto the columns (sockets face down). The joints are a snug press fit; a drop of glue makes it permanent.</li>
+      <li>Lay the card face up on the raised pedestal and slide it against the three small ribs (two on the left, one at the bottom). The card overhangs the pedestal so it is easy to pick up — handle it by the edges.</li>
+      <li>Put your phone on the plate screen-up with the main camera over the window and the phone's top toward the arrow on the base. Put the four pads into holes under flat parts of the phone so the camera bump hangs free.</li>
+      <li>Open Card Grader, start grading and slide the phone until the card sits inside the guide. Then push the three stops into holes against the phone's edges (two along a long side, one at the top or bottom) — from now on the phone drops into the same spot every time.</li>
+      <li>Flip the card left-to-right for the back photo and slide it against the ribs again.</li>
+    </ol>
+    <h3>Lighting</h3>
+    <p>Use two lamps (or a window and a lamp) on the left and right at about 45°, a little above the stand. Light straight from above reflects off the glossy card into the camera. The app warns you about glare.</p>
+  </div>
+
+  <p class="disclaimer">Designed for standard-size trading cards (63 × 88 mm). The phone pegboard has a 10 mm grid with 5.4 mm holes; pads and stops use 4.9 mm pegs.</p>
+</div>
+<script type="module" src="js/jig/page.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Grader – analysis tests</title>
+<style>
+  body { font: 13px/1.4 system-ui, sans-serif; margin: 16px; color: #111; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #ccc; padding: 4px 6px; vertical-align: top; text-align: left; }
+  th { background: #f2f2f2; }
+  small { color: #555; }
+  .bad { color: #b00; }
+</style>
+</head>
+<body>
+<h1>Analysis pipeline tests (synthetic cards)</h1>
+<p>Renders cards with known border widths/defects, "photographs" them with perspective, blur and noise, then runs the same analysis code the app uses.</p>
+<div id="out"></div>
+<script type="module">
+  import { runAll } from './run.js';
+  runAll().catch((e) => { document.getElementById('out').insertAdjacentHTML('beforeend', `<pre class="bad">${e.stack || e}</pre>`); document.body.dataset.done = 'error'; });
+</script>
+</body>
+</html>
