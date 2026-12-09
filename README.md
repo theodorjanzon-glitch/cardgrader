@@ -7,13 +7,16 @@ surface** against PSA's published grading standards, predicts the PSA grade, and
 A 3D-printable **photo stand** holds the phone parallel to the card at a fixed height and puts the
 card in the same spot every time, so every photo is taken the same way.
 
-Everything runs on the phone. Photos are never uploaded, and nothing needs to be installed on this PC.
+Everything runs on the phone. Photos are never uploaded, and nothing needs to be installed.
+
+**Open the app:** <https://theodorjanzon-glitch.github.io/cardgrader/>  
+**Build the stand (3D preview, STL downloads):** <https://theodorjanzon-glitch.github.io/cardgrader/jig.html>
 
 ```
 CardGrader/
 ├─ start.cmd           Double-click: starts the app for your phone (HTTPS on your Wi-Fi)
 ├─ serve.ps1           The zero-install web server behind start.cmd (Windows PowerShell)
-├─ webapp/             The app (static files – can also be hosted on GitHub Pages / Netlify)
+├─ webapp/             The app (static files, published to GitHub Pages)
 │  ├─ index.html       Grading app
 │  ├─ jig.html         "Build the stand": 3D preview, camera-height options, STL downloads
 │  ├─ js/core/         Image analysis + grading model (no dependencies)
@@ -23,6 +26,14 @@ CardGrader/
 ```
 
 ## 1. Open the app on your phone
+
+Open **<https://theodorjanzon-glitch.github.io/cardgrader/>** on the phone and allow camera access.
+Optional: *Share → Add to Home Screen* (iPhone) or *⋮ → Add to Home screen* (Android) to use it like
+an app. The page only delivers the app; the photos are analyzed on the phone and never leave it.
+
+### Running it from this PC instead
+
+Useful while changing the code, or when the phone has no internet access:
 
 1. Double-click **`start.cmd`**. The window prints an address like `https://192.168.1.23:8443/`.
    If Windows asks whether PowerShell may use the network, allow **private networks**.
@@ -41,8 +52,9 @@ Ctrl+C in its window. The self-signed certificate is stored in your personal cer
 Get-ChildItem Cert:\CurrentUser\My | Where-Object FriendlyName -eq 'CardGrader local server' | Remove-Item
 ```
 
-**Permanent alternative:** `webapp/` is a plain static site. Upload it to GitHub Pages, Netlify or
-Cloudflare Pages and you get a normal https address that works on any phone without warnings.
+**Updating the hosted app:** every push to `main` republishes `webapp/` through
+`.github/workflows/pages.yml` (about a minute; progress shows in the repository's *Actions* tab).
+Phones may keep the old files for up to 10 minutes, so reload if a change doesn't show up right away.
 
 ## 2. Grade a card
 
